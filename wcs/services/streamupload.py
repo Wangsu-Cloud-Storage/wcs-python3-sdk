@@ -15,7 +15,17 @@ class StreamUpload(SimpleUpload):
 
     def _gernerate_content(self, stream):
         memory = BytesIO()
-        file = requests.get(stream)
+        try:
+            file = requests.get(stream)
+        except (requests.exceptions.MissingSchema, requests.exceptions.InvalidSchema) as exc:
+            # 有效的源地址也可能重定向到不支持的协议，保留这类错误。
+            if isinstance(stream, str) and stream.lstrip().lower().startswith(('http://', 'https://')):
+                raise
+            raise type(exc)(
+                "stream_upload requires an HTTP or HTTPS URL. "
+                "For a local file, use simple_upload(path, bucket, key).",
+                request=exc.request, response=exc.response
+            ) from None
         memory.write(file.content)
         return memory
 
