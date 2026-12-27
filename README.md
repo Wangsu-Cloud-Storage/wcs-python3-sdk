@@ -349,12 +349,15 @@ cli.smart_upload(filepath, bucket, key, <upload_id>, multi_size=20)
 另外，当前上传记录的格式是在tmp\_record\_folder目录下，生成已当前上传任务的upload id命名的目录，然后在目录tmp\_record\_folder/upload id下生成多个文件，每个文件以块offset命名，并记录了这个块的上传结果
 
 ### 流地址上传
-上传文件流
-```
-# bucket：必填，使用实际空间名称填充，如mybucket
-# key：必填，使用文件存储在对象存储上的实际名称填充，如index.html
-# stream：必填，文件流信息
-cli.stream_upload(stream, bucket, key)
+`stream_upload` 的第一个参数是完整的 HTTP 或 HTTPS 地址。SDK 会将该地址的内容下载到内存，再上传到指定空间。
+如果文件已经在本地，请将路径传给 `simple_upload`。下面两个例子按文件来源任选其一，`bucket` 为目标空间名称，第三个参数为文件在空间中的存储名称。
+
+```python
+# 远程文件
+cli.stream_upload("https://example.com/1.srt", bucket, "1.srt")
+
+# 本地文件
+cli.simple_upload("1.srt", bucket, "1.srt")
 ```
 
 ### 列举空间列表

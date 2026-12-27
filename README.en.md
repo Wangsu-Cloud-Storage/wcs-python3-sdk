@@ -271,12 +271,15 @@ cli.smart_upload(filepath, bucket, key, upload_id, multi_size)
 另外，当前上传记录的格式是在tmp\_record\_folder目录下，生成已当前上传任务的upload id命名的目录，然后在目录tmp\_record\_folder/upload id下生成多个文件，每个文件以块offset命名，并记录了这个块的上传结果
 
 #### Upload by Stream Address
-The upload policy can be defined by editing .wcscfg, and the stream address must be provided.
-```
-key = ''
-bucket = ''
-stream = ''
-cli.stream_upload(stream, bucket, key)
+`stream_upload` takes a full HTTP or HTTPS URL. The SDK downloads the content into memory before uploading it to the bucket.
+For a local file, pass its path to `simple_upload`. Choose one of the examples below based on the file source. The upload policy can be set in `.wcscfg`.
+
+```python
+# Remote file
+cli.stream_upload("https://example.com/1.srt", bucket, "1.srt")
+
+# Local file
+cli.simple_upload("1.srt", bucket, "1.srt")
 ```
 
 #### List Bucket
